@@ -266,7 +266,7 @@ GEM
     sqlite3 (2.10.2-x86_64-darwin)
     sqlite3 (2.10.2-x86_64-linux-gnu)
     sqlite3 (2.10.2-x86_64-linux-musl)
-    test-unit (3.7.8)
+    test-unit (3.7.9)
       power_assert
     thor (1.5.0)
     timeout (0.6.1)
