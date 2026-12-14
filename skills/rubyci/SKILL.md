@@ -9,7 +9,7 @@ description: Use the RubyCI MCP server to investigate ruby/ruby chkbuild failure
 
 For a status check, call `current_status` with `failures_only` set to true. It shows the latest build per server, branch and build option in the past 14 days. Use `list_servers` to resolve server names and `report_history` to check intervening builds on the same branch, server and option.
 
-For a known test or error, pass a distinctive substring as `q` to `search_failures`. Use `order` set to `asc` for the earliest indexed match. Pass a report's `id` as `report_id` to `get_log_excerpt` and use `grep` for context. Check `log_url` if the excerpt is missing or truncated. Only failed builds on RubyCI S3 servers have indexed excerpts, which expire after about a year.
+For a known test or error, pass a distinctive substring as `q` to `search_failures`. Use `order` set to `asc` for the earliest indexed match. Pass a report's `id` as `report_id` to `get_log_excerpt` and use `grep` for context. A test-all failure is headed `1) Failure:`, `1) Error:` or `1) Timeout:`, and `summary` counts a timeout as an error, so grep for all three. Check `log_url` if the excerpt is missing or truncated. Only failed builds on RubyCI S3 servers have indexed excerpts, which expire after about a year.
 
 ## Check scope and origin
 
