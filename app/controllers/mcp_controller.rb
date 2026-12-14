@@ -15,6 +15,8 @@ class McpController < ApplicationController
     McpTools::GetLogExcerpt,
   ].freeze
 
+  SKILLS = MCP::Skill.from_directory(Rails.root.join("skills")).freeze
+
   INSTRUCTIONS = <<~TEXT.freeze
     rubyci.org aggregates chkbuild CI results for ruby/ruby. Typical triage flow:
     current_status to see what is failing now, failing_servers to see how widespread
@@ -31,6 +33,7 @@ class McpController < ApplicationController
       version: "1.0.0",
       instructions: INSTRUCTIONS,
       tools: TOOLS,
+      skills: SKILLS,
     )
     transport = MCP::Server::Transports::StreamableHTTPTransport.new(
       server,

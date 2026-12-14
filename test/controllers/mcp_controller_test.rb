@@ -1,3 +1,4 @@
+require "digest"
 require "test_helper"
 
 class McpControllerTest < ActionDispatch::IntegrationTest
@@ -21,12 +22,36 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     LogExcerpt.create!(report: @other_bad, content: "TestMcp#test_origin [mcp_test.rb:1]:\nExpected true.")
   end
 
-  test "initialize returns server info and instructions" do
+  test "initialize returns server info, instructions and capabilities" do
     res = mcp_post(method: "initialize", params: {
       protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "test", version: "0" }
     })
     assert_equal "rubyci", res.dig("result", "serverInfo", "name")
     assert_match "find_failure_origin", res.dig("result", "instructions")
+    assert_equal({}, res.dig("result", "capabilities", "extensions", "io.modelcontextprotocol/skills"))
+    assert_includes res.dig("result", "capabilities"), "resources"
+  end
+
+  test "rubyci skill manifest and resource match the source file" do
+    uri = "skill://rubyci/SKILL.md"
+    source = File.binread(Rails.root.join("skills/rubyci/SKILL.md"))
+    skills = mcp_post(method: "skills/list").fetch("result").fetch("skills")
+    skill = skills.find { |entry| entry["uri"] == uri }
+    assert_equal "rubyci", skill.dig("frontmatter", "name")
+    assert_equal YAML.safe_load(source), skill["frontmatter"]
+    manifest = skill["resources"].find { |entry| entry["uri"] == uri }
+    assert_equal source.bytesize, manifest["size"]
+    assert_equal "sha256:#{Digest::SHA256.hexdigest(source)}", manifest["digest"]
+    assert_equal skill, mcp_post(method: "skills/get", params: { uri: uri }).dig("result", "skill")
+
+    resources = mcp_post(method: "resources/list").fetch("result").fetch("resources")
+    resource = resources.find { |entry| entry["uri"] == uri }
+    assert_equal skill.dig("frontmatter", "description"), resource["description"]
+    assert_equal "text/markdown", resource["mimeType"]
+
+    content = mcp_post(method: "resources/read", params: { uri: uri }).dig("result", "contents", 0)
+    assert_equal uri, content["uri"]
+    assert_equal source, content["text"].b
   end
 
   test "tools/list returns all tools" do

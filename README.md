@@ -22,6 +22,8 @@ Tools: `list_servers`, `current_status`, `report_history`, `search_failures`, `f
 
 Typical triage flow: `current_status` shows what is failing now, `failing_servers` shows how widespread a specific failure is, and `find_failure_origin` returns the first bad build with a github.com/ruby/ruby compare URL for the suspect commit range. Combine with a GitHub MCP server to enumerate commits in that range and a bugs.ruby-lang.org MCP server to search or file issues.
 
+The server publishes the [RubyCI skill](skills/rubyci/SKILL.md) through the [MCP Skills extension](https://modelcontextprotocol.io/extensions/skills/overview). It explains how to compare affected configurations and trace a failure to a range of commits. Clients can discover the skill with `skills/list`, get its manifest with `skills/get` and read `skill://rubyci/SKILL.md` with `resources/read`.
+
 # Storage note
 
 * To optimize S3 Access, extra directories should have 'o' character like 'log' and 'lcov'.
